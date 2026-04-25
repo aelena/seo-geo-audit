@@ -1,8 +1,10 @@
 # seo-geo-audit
 
-A Claude Code skill that audits a frontend codebase for both **classical SEO** (meta tags, semantic HTML, structured data, sitemaps) and **GEO** — Generative Engine Optimization, the things *language models* care about when they read your content. Outputs a markdown report card with severities, `file:line` citations, and concrete fixes.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that audits a frontend codebase for both **classical SEO** (meta tags, semantic HTML, structured data, sitemaps) and **GEO** — Generative Engine Optimization.
 
-The novel value is GEO. Classical SEO scanners have existed for years. But "is your site easy for a language model to extract, cite, and reason about?" is a question only Claude can really answer — because Claude is the consumer.
+**What is GEO?** The things *language models* care about when they read your content. As AI-powered search (ChatGPT, Perplexity, Google AI Overviews) increasingly surfaces web content, your site needs to be readable not just by crawlers but by LLMs. GEO checks whether your content is easy for a model to extract, cite, and reason about — structured data, clear headings, `llms.txt`, FAQ schemas, and more.
+
+The novel value here is GEO. Classical SEO scanners have existed for years. But "is my site LLM-friendly?" is a question only Claude can really answer — because Claude is the consumer. The skill outputs a markdown report card with severities, `file:line` citations, and concrete fixes.
 
 ## What it produces
 
@@ -31,7 +33,7 @@ See `examples/good-site-report.md` and `examples/bad-site-report.md` for full sa
 ## Quick install
 
 ```bash
-git clone https://github.com/<you>/seo-geo-audit ~/.claude/skills/seo-geo-audit
+git clone https://github.com/aelena/seo-geo-audit ~/.claude/skills/seo-geo-audit
 ```
 
 Or:
@@ -105,12 +107,13 @@ seo-geo-audit/
 - **Source repo only.** Doesn't fetch live sites — that's Lighthouse territory.
 - **Never modifies** `robots.txt`, `noai` meta, or `llms.txt` without explicit user request.
 
-## Part of the claude-skills family
+## Related skills
 
-One of several small, opinionated Claude Code skills:
+Part of a family of small, opinionated Claude Code skills:
 
-- [claude-poetry-skill](../claude-poetry-skill) — poetic git commit messages
-- [llms-txt](../llms-txt) — generate llms.txt index files
-- [break-time](../break-time) — ambient break reminders via hooks
-- [vibeasfunc](../vibeasfunc) — VBA → functional C# modernization
-- [bpmnemonic](../bpmnemonic) — BPMN → specs.md / prd.md translation
+- [claude-poetry-skill](https://github.com/aelena/claude-poetry-skill) — poetic git commit messages
+- [llms-txt](https://github.com/aelena/llms-txt) — generate llms.txt index files
+- [break-time](https://github.com/aelena/break-time) — ambient break reminders via hooks
+- [vibeasfunc](https://github.com/aelena/vibeasfunc) — VBA → functional C# modernization
+- [bpmnemonic](https://github.com/aelena/bpmnemonic) — BPMN → specs.md / prd.md translation
+- [repo-badges](https://github.com/aelena/repo-badges) — auto-detect toolchain and insert shields.io badges
