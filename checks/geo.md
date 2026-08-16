@@ -12,8 +12,9 @@ Severities: **high** = LLMs will skip or misrepresent your content · **medium**
 |---|---|---|---|
 | GEO-001 | `llms.txt` present at site root | high | The proposed standard ([llmstxt.org](https://llmstxt.org)). Tells LLMs what your project is and where the canonical docs live. If missing, recommend the `llms-txt` skill. |
 | GEO-002 | `llms-full.txt` present | medium | Full-content variant for LLMs that want everything in one shot. |
-| GEO-003 | `robots.txt` doesn't accidentally block LLM crawlers | medium | If `User-agent: GPTBot Disallow: /` is set intentionally, that's a policy choice — flag it as info. If accidental, flag as medium. |
+| GEO-003 | `robots.txt` doesn't accidentally block LLM crawlers | high/medium/info | Score per `checks/ai-crawlers.md`. Tier 1 blocked = **high**, Tier 2 blocked = **medium**, Tier 3 blocked = **info**. A blanket `User-agent: *  Disallow: /` blocks all tiers unless overridden — almost always a high finding. |
 | GEO-004 | `noai` / `noimageai` meta tags | info | Detect them. Don't judge. Just tell the user they're opted out. |
+| GEO-004b | `Content-Signal:` directives in robots.txt | info | IETF draft for AI-specific preferences. Detect and report; don't judge. |
 
 ## Structured data (the highest-leverage GEO category)
 
@@ -42,6 +43,18 @@ Severities: **high** = LLMs will skip or misrepresent your content · **medium**
 | GEO-020 | Code blocks have language hints | medium | ```` ```python ```` not just ```` ``` ````. LLMs use this for type inference and syntax-aware reasoning. |
 | GEO-021 | Code blocks are not screenshots | high | A screenshot of code is invisible to text-only LLMs. Always use real code blocks. |
 
+## Citability of key content blocks
+
+These checks tell you whether *individual paragraphs* are quotable by an LLM — a finer-grained question than "does the page have headings". Run the rubric in `checks/citability.md` against the top 3–5 content blocks per audited route.
+
+| ID | Check | Severity | What to look for |
+|---|---|---|---|
+| GEO-CIT-1 | Median citability score ≥ 65 across sampled blocks | high | Score per `checks/citability.md`. Below 50 is the headline finding. |
+| GEO-CIT-2 | At least one block per page in the 134–167 word "sweet spot" | medium | Sweet-spot blocks are the most-quoted shape. Pages with only short stubs or wall-of-text fail. |
+| GEO-CIT-3 | Definition-pattern opening on key explainer pages | medium | "X is…" / "X refers to…" in the lede. LLMs lift these as definitions. |
+| GEO-CIT-4 | Question-shaped H2/H3 followed by a 1–2 sentence direct answer | medium | Matches the shape Google AIO and Perplexity reward. |
+| GEO-CIT-5 | No throat-clearing openers ("In today's fast-paced world…") | low | Generic AI-summary phrasing tanks citation likelihood. |
+
 ## Citation and trust signals
 
 | ID | Check | Severity | What to look for |
@@ -67,7 +80,7 @@ Severities: **high** = LLMs will skip or misrepresent your content · **medium**
 |---|---|---|---|
 | GEO-031 | Critical content rendered server-side | high | Content that only appears after JS execution is invisible to most LLM crawlers. |
 | GEO-032 | No content gated behind cookie banners | medium | LLM crawlers don't click "accept". |
-| GEO-033 | URL structure is human-readable | low | `/blog/retry-budgets-2024` beats `/p?id=4421`. |
+| GEO-033 | URL structure is human-readable | low | `/blog/retry-budgets` beats `/p?id=4421`. |
 | GEO-034 | One canonical URL per piece of content | high | Same as classical SEO — but doubly important for LLM dedup. |
 
 ## Anti-patterns to flag

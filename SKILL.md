@@ -28,11 +28,13 @@ Not session-based. One-shot. Just don't invoke it.
 
 1. **Detect framework** by reading `package.json`. Look for `next`, `astro`, `nuxt`, `svelte-kit`, `remix`, `gatsby`, `vite`, `vue`, or fall back to plain HTML. The framework determines file globs and where pages live (`pages/`, `app/`, `src/routes/`, `src/pages/`, `content/`, etc.).
 2. **Discover** content sources via `scripts/discover.sh <framework>`.
-3. **Extract** `<head>` content and structured data via `scripts/extract-head.sh` and `scripts/find-jsonld.sh`. For JSX/TSX, look for `<Head>`, `<Helmet>`, `<Metadata>`, or framework-specific patterns (Next.js `metadata` exports, Astro frontmatter, Nuxt `useHead`).
+3. **Extract** `<head>` content and structured data via `scripts/extract-head.sh` and `scripts/find-jsonld.sh`. For JSX/TSX, look for `<Head>`, `<Helmet>`, `<Metadata>`, or framework-specific patterns (Next.js `metadata` exports, Astro frontmatter, Nuxt `useHead`). Probe AI-discovery files via `scripts/check-ai-files.sh`.
 4. **Run checks.** Each check from `checks/seo.md` and `checks/geo.md` is a piece of *Claude reasoning* over the extracted data — not a regex. That's the point: classical scanners can tell you the meta tag exists; only Claude can tell you whether the description is *good*.
-5. **Score** per category using `checks/scoring.md`. Letter grade + numeric score per category.
-6. **Render** the report from `templates/report-card.md`, filling in findings with file:line citations, severities, and fix suggestions.
-7. **If `fix` mode:** for each high-severity finding, propose a concrete edit using the standard preview-then-apply pattern. Never apply without user confirmation.
+5. **Score citability** of 3–5 representative content blocks per audited route using `checks/citability.md`. Report median + per-block scores.
+6. **Score robots.txt against the AI crawler tiers** in `checks/ai-crawlers.md` for the GEO-003 finding.
+7. **Score** per category using `checks/scoring.md`. Letter grade + numeric score per category.
+8. **Render** the report from `templates/report-card.md`, filling in findings with file:line citations, severities, and fix suggestions.
+9. **If `fix` mode:** for each high-severity finding, propose a concrete edit using the standard preview-then-apply pattern. For missing JSON-LD findings, start from the matching template in `schema/`, fill placeholders from page source, and never leave a `{{PLACEHOLDER}}` in inserted code. Never apply without user confirmation.
 
 ## Cross-skill awareness
 
@@ -52,11 +54,14 @@ If `llms-txt` skill is installed, recommend running it when GEO findings include
 - `SKILL.md` — this file
 - `checks/seo.md` — classical SEO checklist with severities
 - `checks/geo.md` — GEO checklist (the novel checks)
+- `checks/citability.md` — five-dimension scoring rubric for individual content blocks (referenced from GEO-CIT-* checks)
+- `checks/ai-crawlers.md` — tier-based reference of 14 AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.) with allow/block rationale (referenced from GEO-003)
 - `checks/scoring.md` — how findings map to a 0–100 grade per category
 - `templates/report-card.md` — markdown template for the final report
+- `schema/` — JSON-LD templates (`organization`, `article`, `local-business`, `product`, `software-application`, `website-searchaction`, `faqpage`, `howto`) used by `fix` mode to insert structured data
 - `scripts/discover.sh` — find frontend source files by framework
 - `scripts/extract-head.sh` — pull `<head>` content from HTML/JSX/MDX
 - `scripts/find-jsonld.sh` — extract `<script type="application/ld+json">` blocks
-- `scripts/check-llms-txt.sh` — does the repo have an llms.txt?
+- `scripts/check-ai-files.sh` — probe for `llms.txt`, `llms-full.txt`, `ai-plugin.json`, `ai.txt`, `indexnow-key.txt`
 - `examples/good-site-report.md` — example report on a well-optimized site
 - `examples/bad-site-report.md` — example report on a typical greenfield site
